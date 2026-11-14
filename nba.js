@@ -41,6 +41,11 @@
   }
   function pct(x, digits) { return (x * 100).toFixed(digits == null ? 0 : digits) + '%'; }
   function num(x, digits) { return x == null ? '–' : Number(x).toFixed(digits == null ? 1 : digits); }
+  // A Brier difference and its 95% interval, [mean, low, high]; above zero the model did worse.
+  function gap(g) {
+    var f = function (x) { return (x < 0 ? '\u2212' : '+') + Math.abs(x).toFixed(4); };
+    return f(g[0]) + ', 95% interval ' + f(g[1]) + ' to ' + f(g[2]);
+  }
   function round(x) { return x == null ? '–' : String(Math.round(x)); }
   function range(lo, hi) { return lo == null || hi == null ? '' : Math.round(lo) + '–' + Math.round(hi); }
   function fmtDate(iso, opts) {
@@ -241,7 +246,15 @@
       if (rec.vs_market && rec.vs_market.n) {
         var v = rec.vs_market;
         items.push(['Against the line', 'The model picked ' + v.equine_correct + ' of ' + v.n + ', the betting line ' +
-          v.market_correct + ' of ' + v.n + ' (Brier ' + num(v.equine_brier, 3) + ' vs ' + num(v.market_brier, 3) + ')']);
+          v.market_correct + ' of ' + v.n + ' (Brier ' + num(v.equine_brier, 3) + ' vs ' + num(v.market_brier, 3) +
+          (v.brier_gap ? '; difference ' + gap(v.brier_gap) : '') + ')']);
+      }
+      if (rec.early && rec.early.n) {
+        var e = rec.early;
+        items.push(['Earlier picks', e.n + ' games picked a median of ' + Math.round(e.hours_before) +
+          ' hours before tip-off, against the line posted then: Brier ' + num(e.pick_brier, 3) + ' vs ' + num(e.line_brier, 3) +
+          ' (difference ' + gap(e.vs_line) + '); the closing line scored ' + num(e.close_brier, 3) +
+          '. Before tip-off the line moved toward the model\u2019s pick in ' + e.moved_toward + ' of ' + e.moved_n + ' games.']);
       }
       if (rec.player_mae) {
         items.push(['Player lines', 'off by ' + num(rec.player_mae.pts) + ' points, ' + num(rec.player_mae.reb) +
