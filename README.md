@@ -20,12 +20,13 @@ build step, no dependencies.
 | `students-practice.html` | Engineering habits and running experiments |
 | `students-skills.html` | Reading, writing and talks |
 | `projects.html` | Passion projects: the basketball work in Hoop Universe |
+| `study.html` | The study: a 3D room where each object links to one of the pages above |
 | `nba.html` | Redirect: the NBA predictions moved to [Hoop Universe](https://martinez-hub.github.io/hoopuniverse/predictions/) |
 | `404.html` | Not-found page |
 
 Everything else: `style.css` holds all styles, `main.js` all shared behavior,
-`hero3d.js` the homepage's 3D model, `assets/` the favicon, profile image and 3D
-model, and `cv/` the CV linked from the nav.
+`hero3d.js` the homepage's 3D model, `study.js` the 3D study, `assets/` the favicon,
+profile image and 3D files, and `cv/` the CV linked from the nav.
 
 ## What main.js does
 
@@ -50,7 +51,24 @@ globe. `hero3d.js` draws it with plain WebGL 2 and no library.
   for visitors who prefer reduced motion.
 
 Browsers block the mesh over `file://`, so serve the folder over HTTP to see the
-live model. Otherwise the still shows.
+live model and the study. Otherwise the stills show.
+
+## The study
+
+`study.html` is an optional 3D room, linked from the homepage model. `study.js` draws
+it with plain WebGL 2 and no library, and nothing else on the site depends on it.
+
+- The text and links live in `study.html`, one `<details data-spot="N">` per object.
+  `SPOTS` at the top of `study.js` holds the matching camera view and the place where
+  the robot stands.
+- `assets/study/study.bin` is the room, modeled in Blender and gzipped. The format is
+  described at the top of `study.js`.
+- `light-day.webp` and `light-night.webp` hold the room's light, computed ahead of
+  time. The light theme shows the day and the dark theme shows the night.
+- `still-day.webp` and `still-night.webp` show while the room loads, and stay if the
+  browser lacks WebGL 2 or JavaScript is off. The list of links works either way.
+- Like the homepage model, it stops drawing off screen, has a pause button, and starts
+  paused for visitors who prefer reduced motion.
 
 ## Running it locally
 
@@ -67,7 +85,7 @@ python3 -m http.server 8000
 GitHub Pages builds from `main`, so a push to `main` publishes the site. There is
 no staging branch: check a change locally before pushing it.
 
-Pages link to `style.css?v=3` and `main.js?v=3`. After a change that needs both new
+Pages link to `style.css?v=4` and `main.js?v=4`. After a change that needs both new
 HTML and new styles or scripts, raise that number in every page, so returning
 visitors don't get the old cached file.
 
