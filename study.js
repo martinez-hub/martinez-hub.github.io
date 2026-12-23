@@ -212,7 +212,7 @@
     }
     // Where to stand and what to look at so the whole room fills the stage
     function fitRoom(az, el) {
-      var b = axes(az, el), ty = Math.tan(FOV / 2) * 0.94, tx = ty * size[0] / size[1], at = [-0.08, 0.08, 1.3], far = 0, i, k;
+      var b = axes(az, el), tx = Math.tan(FOV / 2) * 0.94 * size[0] / size[1], ty = Math.tan(FOV / 2) * 0.90, at = [-0.08, 0.08, 1.3], far = 0, i, k;
       for (k = 0; k < 6; k++) {
         var lo = [1e9, 1e9], hi = [-1e9, -1e9]; far = 0;
         for (var pass = 0; pass < 2; pass++) for (i = 0; i < 8; i++) {

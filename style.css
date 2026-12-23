@@ -207,7 +207,7 @@ main{ display:block; }
 .study-stage img,.study-stage canvas{ position:absolute; inset:0; width:100%; height:100%; }
 .study-stage img{ object-fit:contain; }
 .study-stage canvas{ opacity:0; cursor:grab; touch-action:pan-y; transition:opacity .5s; }
-.study-stage img,.study-stage:not(.near) canvas{ -webkit-mask-image:linear-gradient(#000 93%,transparent); mask-image:linear-gradient(#000 93%,transparent); } /* the shadow under the room fades out before the edge */
+.study-stage img,.study-stage:not(.near) canvas{ -webkit-mask-image:linear-gradient(#000 95%,transparent); mask-image:linear-gradient(#000 95%,transparent); } /* the shadow under the room fades out before the edge */
 .study-stage.live canvas{ opacity:1; }
 .study-stage.live img{ visibility:hidden; transition:visibility 0s .5s; }
 .study-stage:not(.live) canvas,.study-stage:not(.live) .study-mark{ pointer-events:none; }
