@@ -3,11 +3,8 @@
 
   // Theme toggle (initial data-theme is set by the inline no-FOUC script in <head>)
   var toggle = document.getElementById('themeToggle');
-  var icon = document.getElementById('themeIcon');
-  var txt = document.getElementById('themeText');
-  function render(m) {
-    if (icon) icon.textContent = m === 'dark' ? '☀' : '◐';
-    if (txt) txt.textContent = m === 'dark' ? 'Light' : 'Dark';
+  function render(m) { // the icon itself follows data-theme in style.css
+    if (toggle) toggle.setAttribute('aria-label', 'Switch to ' + (m === 'dark' ? 'light' : 'dark') + ' theme');
   }
   render(root.getAttribute('data-theme') || 'light');
   if (toggle) {
@@ -19,13 +16,20 @@
     });
   }
 
-  // Mobile nav
+  // Menu button on smaller screens: Escape or a click elsewhere closes the menu
   var burger = document.getElementById('navBurger');
   var menu = document.getElementById('navMenu');
   if (burger && menu) {
-    burger.addEventListener('click', function () {
-      var open = menu.classList.toggle('open');
+    var setMenu = function (open) {
+      menu.classList.toggle('open', open);
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    burger.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (menu.classList.contains('open') && !e.target.closest('.nav')) setMenu(false);
     });
   }
 

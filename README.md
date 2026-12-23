@@ -31,7 +31,7 @@ model, and `cv/` the CV linked from the nav.
 - Light and dark theme toggle, remembered in `localStorage`. Each page sets its
   initial theme from an inline script in `<head>`, so the page never flashes the
   wrong one before the stylesheet applies.
-- Mobile navigation.
+- The menu button on screens up to 1000px wide.
 - Per-operating-system tabs and a copy button on the shell samples, used by the
   setup and practice pages.
 - Google Analytics 4 events for CV downloads and outbound links.
@@ -66,12 +66,17 @@ python3 -m http.server 8000
 GitHub Pages builds from `main`, so a push to `main` publishes the site. There is
 no staging branch: check a change locally before pushing it.
 
+Pages link to `style.css?v=2` and `main.js?v=2`. After a change that needs both new
+HTML and new styles or scripts, raise that number in every page, so returning
+visitors don't get the old cached file.
+
 ## Changing the colors
 
 The palette lives in two blocks at the top of `style.css`,
 `:root[data-theme="light"]` and `:root[data-theme="dark"]`, which share the
-variables `--bg`, `--text`, `--line` and `--grain`. Change both, or one theme
-will look wrong.
+variables `--bg`, `--surface`, `--text`, `--line` and `--accent`. Change both, or
+one theme will look wrong. Fonts and column widths are set in the `:root` block
+above them.
 
 ## License
 

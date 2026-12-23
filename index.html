@@ -29,10 +29,10 @@
 
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CW59PVY98J"></script>
@@ -48,7 +48,6 @@
 <nav class="nav">
   <div class="nav-inner">
     <a class="brand" href="index.html">Josué Martínez</a>
-    <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <ul class="nav-menu" id="navMenu">
       <li><a href="index.html" class="active">About</a></li>
       <li><a href="research.html">Research</a></li>
@@ -58,81 +57,79 @@
       <li><a href="https://martinez-hub.github.io/hoopuniverse/">Hoop Universe</a></li>
       <li><a href="./cv/Josue_Martinez_Martinez_CV.pdf" target="_blank">CV</a></li>
       <li><a href="contact.html">Contact</a></li>
-      <li><button class="toggle" id="themeToggle" aria-label="Toggle theme"><span id="themeIcon">◐</span> <span id="themeText">Dark</span></button></li>
     </ul>
+    <button class="toggle" id="themeToggle" type="button" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
+    <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
   </div>
 </nav>
 
 <main class="wrap">
   <header class="hero">
-    <div class="masthead reveal d1">
-      <span>Research Scientist</span>
-      <span class="accent">MIT Lincoln Laboratory</span>
-      <span>Massachusetts, USA</span>
-    </div>
-    <h1 class="hero-name reveal d2">Josué<br><em>Martínez</em></h1>
-    <figure class="hero-model reveal d3" id="heroModel" data-model="./assets/armillary.bin">
-      <img src="./assets/armillary.webp" width="840" height="960" alt="A brass armillary sphere on a walnut base. At its center, a small cream-colored robot walks around a deep-red globe.">
-      <canvas aria-hidden="true"></canvas>
-      <button type="button" class="hero-pause" hidden>Pause</button>
-    </figure>
-    <div class="hero-lower">
+    <div>
+      <h1 class="hero-name">Josué<br>Martínez</h1>
       <div class="hero-id">
-        <img class="hero-photo reveal d3" src="./assets/profile.jpg" alt="Josué Martínez">
-        <div>
-          <p class="role reveal d3"><b>Research Scientist</b>, MIT Lincoln Laboratory</p>
-          <p class="sub reveal d3">PhD, Computer Science &amp; Engineering · University of Connecticut</p>
-          <div class="tags reveal d4"><span>Agentic AI</span><span>World Models</span><span>AI Assurance</span></div>
-        </div>
+        <img class="hero-photo" src="./assets/profile.jpg" width="76" height="76" alt="Portrait of Josué Martínez">
+        <p class="role">Research Scientist <span>MIT Lincoln Laboratory</span></p>
       </div>
-      <div class="social reveal d5">
+      <p class="hero-line">I work on AI assurance: keeping AI systems reliable under distribution shift and adversarial stress, alongside agentic AI and world models.</p>
+      <div class="hero-act">
+        <a class="btn" href="research.html">See my research</a>
+        <a class="btn quiet" href="contact.html">Get in touch</a>
+      </div>
+      <div class="social">
         <a class="ulink" href="https://scholar.google.com/citations?user=oqFkyvcAAAAJ&hl=en" target="_blank">Google Scholar</a>
         <a class="ulink" href="https://orcid.org/0000-0002-2903-9297" target="_blank">ORCID</a>
         <a class="ulink" href="https://github.com/martinez-hub" target="_blank">GitHub</a>
         <a class="ulink" href="https://www.linkedin.com/in/josuemartinezmartinez/" target="_blank">LinkedIn</a>
-        <a class="ulink" href="contact.html">Contact</a>
       </div>
     </div>
+    <figure class="hero-model" id="heroModel" data-model="./assets/armillary.bin">
+      <img src="./assets/armillary.webp" width="840" height="960" alt="A brass armillary sphere on a walnut base. At its center, a small cream-colored robot walks around a deep-red globe.">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="hero-pause" hidden>Pause</button>
+    </figure>
   </header>
 
-  <div class="rule"></div>
-
-  <section class="grid">
-    <div>
-      <div class="sec-h"><span class="num">01</span> About</div>
-      <div class="about">
-        <p class="first">I'm a <b>Research Scientist at MIT Lincoln Laboratory</b>, in the Artificial Intelligence Technology and Systems Group, and hold a PhD in Computer Science &amp; Engineering from the University of Connecticut. My research is in AI assurance, keeping AI systems reliable under distribution shift and adversarial stress, alongside agentic AI and world models.</p>
-        <p class="muted">My doctoral research was conducted in collaboration with MIT Lincoln Laboratory and supported by competitive fellowships and grants from NSF, NASA, GEM, General Electric, and the University of Connecticut.</p>
-      </div>
+  <section class="row">
+    <h2>About</h2>
+    <div class="about">
+      <p>I'm a Research Scientist at MIT Lincoln Laboratory, in the Artificial Intelligence Technology and Systems Group, and hold a PhD in Computer Science &amp; Engineering from the University of Connecticut.</p>
+      <p>My doctoral research was conducted in collaboration with MIT Lincoln Laboratory and supported by competitive fellowships and grants from NSF, NASA, GEM, General Electric, and the University of Connecticut.</p>
     </div>
+  </section>
+
+  <section class="row">
+    <h2>Selected research</h2>
     <div>
-      <div class="sec-h"><span class="num">02</span> News</div>
-      <div class="news">
-        <div class="item">
-          <div class="date">December 2026</div>
-          <div class="t">SAFE @ IEEE ICAD 2027: papers due January 31, 2027</div>
-          <a class="l ulink" href="https://www.safeworkshop.org/icad-2027/" target="_blank">Call for papers →</a>
-        </div>
-        <div class="item">
-          <div class="date">December 2026</div>
-          <div class="t">SAFE @ AAAI 2027: program announced</div>
-          <a class="l ulink" href="https://www.safeworkshop.org/aaai-2027/" target="_blank">Workshop program →</a>
-        </div>
-        <div class="item">
-          <div class="date">September 8, 2026</div>
-          <div class="t">Rejoined MIT Lincoln Laboratory as a Research Scientist</div>
-          <a class="l ulink" href="https://www.ll.mit.edu/r-d/cyber-security-and-information-sciences/artificial-intelligence-technology-and-systems" target="_blank">AI Technology and Systems Group →</a>
-        </div>
-      </div>
-      <div class="news-more"><a class="ulink" href="news.html">All news →</a></div>
+      <ul class="list">
+        <li><a href="research.html#underconfidence"><h3>Underconfidence Adversarial Training</h3><span class="when">NLDL 2026</span><p>Defending against attacks that lower a model's confidence without changing its predictions.</p></a></li>
+        <li><a href="research.html#model-based"><h3>Model-Based Robust Training</h3><span class="when">NeurIPS 2025 workshop</span><p>Using learned models of snow, rain, and other natural corruptions to train more robust networks.</p></a></li>
+        <li><a href="research.html#medical-imaging"><h3>Robust Training for Medical Imaging</h3><span class="when">ISBI 2025</span><p>Strengthening diagnostic networks against attacks and distribution shift in mammograms, X-rays, and ultrasound.</p></a></li>
+      </ul>
+      <p class="more"><a class="ulink" href="publications.html">All publications</a></p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>News</h2>
+    <div class="news">
+      <ul class="list">
+        <li><a href="https://www.safeworkshop.org/icad-2027/" target="_blank"><h3>SAFE @ IEEE ICAD 2027: papers due January 31, 2027</h3><span class="when">December 2026</span></a></li>
+        <li><a href="https://www.safeworkshop.org/aaai-2027/" target="_blank"><h3>SAFE @ AAAI 2027: program announced</h3><span class="when">December 2026</span></a></li>
+        <li><a href="https://www.ll.mit.edu/r-d/cyber-security-and-information-sciences/artificial-intelligence-technology-and-systems" target="_blank"><h3>Rejoined MIT Lincoln Laboratory as a Research Scientist</h3><span class="when">September 2026</span></a></li>
+      </ul>
+      <p class="more"><a class="ulink" href="news.html">All news</a></p>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="footer-inner"><span>© 2026 Josué Martínez</span><span>Hosted on GitHub Pages · Updated December 2026</span></div>
+  <div class="footer-inner"><span>© 2026 Josué Martínez</span><span>Updated December 2026</span></div>
 </footer>
-<script src="main.js"></script>
+<script src="main.js?v=2"></script>
 <script src="hero3d.js"></script>
 </body>
 </html>
