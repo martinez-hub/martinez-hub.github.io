@@ -138,9 +138,9 @@ main{ display:block; }
 .work>h2{ font-size:1.625rem; position:sticky; top:6rem; align-self:start; }
 .work p,.project p{ max-width:68ch; }
 .work p+p,.project p+p{ margin-top:1.25rem; }
-.work ul:not(.interests),.project ul{ margin:.6rem 0 0 1.1rem; }
-.work ul:not(.interests) li,.project li{ color:var(--muted); max-width:66ch; padding-left:.3rem; }
-.work ul:not(.interests) li+li,.project li+li{ margin-top:.45rem; }
+.work .body ul,.project ul{ margin:.6rem 0 0 1.1rem; }
+.work .body ul li,.project li{ color:var(--muted); max-width:66ch; padding-left:.3rem; }
+.work .body ul li+li,.project li+li{ margin-top:.45rem; }
 .work li::marker,.project li::marker{ color:var(--faint); }
 .linkrow{ display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; margin-top:1.25rem; font-size:.9375rem; font-weight:500; }
 
@@ -171,6 +171,23 @@ main{ display:block; }
 .nf-body h3{ font-size:1.25rem; }
 .nf-body p{ color:var(--muted); margin-top:.5rem; max-width:64ch; }
 .nf-body .l{ display:inline-block; margin-top:.75rem; font-size:.9375rem; font-weight:500; }
+
+/* ===== Passion projects ===== */
+.shot{ display:block; border-radius:var(--r); overflow:hidden; background:#10131a; }
+.shot img,.tile img{ display:block; width:100%; height:auto; transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.shot:hover img{ transform:scale(1.015); }
+.after-shot{ margin-top:1.5rem; font-size:1.1875rem; max-width:60ch; }
+.feature{ position:relative; margin-bottom:3.5rem; }
+.feature figcaption{ position:absolute; left:1.5rem; bottom:1.5rem; }
+.tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.25rem 1.5rem; }
+.tile{ text-decoration:none; }
+.tile img{ border-radius:var(--r); border:1px solid var(--line); }
+.tile h3{ font-size:1.25rem; margin-top:1rem; transition:color .15s; }
+.tile:hover h3{ color:var(--accent); }
+.tile p{ color:var(--muted); margin-top:.35rem; }
+.tile.wide{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; align-items:center; }
+:root[data-theme="light"] .on-dark,:root[data-theme="dark"] .on-light{ display:none; }
+.work p.fine{ margin-top:1.5rem; font-size:.9375rem; color:var(--faint); }
 
 /* ===== Contact ===== */
 .card{ background:var(--surface); border-radius:var(--r); padding:1.75rem 2rem; }
@@ -270,6 +287,9 @@ footer{ margin-top:3rem; }
   .work{ padding:2.5rem 0; }
   .pubsec{ padding:2.25rem 0; }
   .nf-item{ row-gap:.4rem; padding:1.6rem 0; }
+  .feature{ margin-bottom:2.5rem; }
+  .feature figcaption{ position:static; margin-top:1.25rem; }
+  .tiles{ grid-template-columns:minmax(0,1fr); }
   .page-title{ margin-top:2.75rem; }
   .crumb{ margin-top:1.75rem; }
   .lead{ font-size:1.1875rem; }

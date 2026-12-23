@@ -19,6 +19,7 @@ build step, no dependencies.
 | `students-learn.html` | What to learn, in order |
 | `students-practice.html` | Engineering habits and running experiments |
 | `students-skills.html` | Reading, writing and talks |
+| `projects.html` | Passion projects: the basketball work in Hoop Universe |
 | `nba.html` | Redirect: the NBA predictions moved to [Hoop Universe](https://martinez-hub.github.io/hoopuniverse/predictions/) |
 | `404.html` | Not-found page |
 
@@ -66,7 +67,7 @@ python3 -m http.server 8000
 GitHub Pages builds from `main`, so a push to `main` publishes the site. There is
 no staging branch: check a change locally before pushing it.
 
-Pages link to `style.css?v=2` and `main.js?v=2`. After a change that needs both new
+Pages link to `style.css?v=3` and `main.js?v=3`. After a change that needs both new
 HTML and new styles or scripts, raise that number in every page, so returning
 visitors don't get the old cached file.
 
