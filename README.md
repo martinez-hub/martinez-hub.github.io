@@ -9,7 +9,7 @@ build step, no dependencies.
 
 | File | Contents |
 |---|---|
-| `index.html` | Landing page: role, research areas, recent news |
+| `index.html` | Landing page: role, 3D model, research areas, recent news |
 | `research.html` | Research projects and interests |
 | `publications.html` | Publications, grouped by type |
 | `news.html` | Dated announcements |
@@ -23,8 +23,8 @@ build step, no dependencies.
 | `404.html` | Not-found page |
 
 Everything else: `style.css` holds all styles, `main.js` all shared behavior,
-`nba.js` the NBA page's rendering, `assets/` the favicon and profile image, and
-`cv/` the CV linked from the nav.
+`hero3d.js` the homepage's 3D model, `nba.js` the NBA page's rendering, `assets/`
+the favicon, profile image and 3D model, and `cv/` the CV linked from the nav.
 
 The NBA page fetches `/nbaPredicts/data/latest.json` and `backtest.json`, which
 the nbaPredicts repository deploys to its own GitHub Pages site on this domain
@@ -41,6 +41,21 @@ point the page at another same-origin folder.
 - Per-operating-system tabs and a copy button on the shell samples, used by the
   setup and practice pages.
 - Google Analytics 4 events for CV downloads and outbound links.
+
+## The 3D model
+
+The homepage shows an armillary sphere with a small robot walking around its
+globe. `hero3d.js` draws it with plain WebGL 2 and no library.
+
+- `assets/armillary.bin` is the mesh, simplified from the CAD model and gzipped.
+  The format is described at the top of `hero3d.js`.
+- `assets/armillary.webp` is a still of the same view. It shows while the mesh
+  loads, and stays if the browser lacks WebGL 2 or JavaScript is off.
+- It stops drawing when it is off screen, has a pause button, and starts paused
+  for visitors who prefer reduced motion.
+
+Browsers block the mesh over `file://`, so serve the folder over HTTP to see the
+live model. Otherwise the still shows.
 
 ## Running it locally
 

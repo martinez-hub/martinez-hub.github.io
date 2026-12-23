@@ -70,15 +70,20 @@
       <span class="accent">MIT Lincoln Laboratory</span>
       <span>Massachusetts, USA</span>
     </div>
-    <div class="hero-body">
-      <img class="hero-photo reveal d2" src="./assets/profile.jpg" alt="Josué Martínez">
-      <h1 class="hero-name reveal d2">Josué<br><em>Martínez</em></h1>
-    </div>
+    <h1 class="hero-name reveal d2">Josué<br><em>Martínez</em></h1>
+    <figure class="hero-model reveal d3" id="heroModel" data-model="./assets/armillary.bin">
+      <img src="./assets/armillary.webp" width="840" height="960" alt="A brass armillary sphere on a walnut base. At its center, a small cream-colored robot walks around a deep-red globe.">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="hero-pause" hidden>Pause</button>
+    </figure>
     <div class="hero-lower">
-      <div class="left">
-        <p class="role reveal d3"><b>Research Scientist</b>, MIT Lincoln Laboratory</p>
-        <p class="sub reveal d3">PhD, Computer Science &amp; Engineering · University of Connecticut</p>
-        <div class="tags reveal d4"><span>Agentic AI</span><span>World Models</span><span>AI Assurance</span></div>
+      <div class="hero-id">
+        <img class="hero-photo reveal d3" src="./assets/profile.jpg" alt="Josué Martínez">
+        <div>
+          <p class="role reveal d3"><b>Research Scientist</b>, MIT Lincoln Laboratory</p>
+          <p class="sub reveal d3">PhD, Computer Science &amp; Engineering · University of Connecticut</p>
+          <div class="tags reveal d4"><span>Agentic AI</span><span>World Models</span><span>AI Assurance</span></div>
+        </div>
       </div>
       <div class="social reveal d5">
         <a class="ulink" href="https://scholar.google.com/citations?user=oqFkyvcAAAAJ&hl=en" target="_blank">Google Scholar</a>
@@ -128,5 +133,6 @@
   <div class="footer-inner"><span>© 2026 Josué Martínez</span><span>Hosted on GitHub Pages · Updated September 2026</span></div>
 </footer>
 <script src="main.js"></script>
+<script src="hero3d.js"></script>
 </body>
 </html>
