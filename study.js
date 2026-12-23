@@ -26,10 +26,11 @@
     3: { mark: [-2.66, -1.22, 2.22], at: [-2.75, -0.95, 1.10], az: 66, el: 9, w: 1.9, h: 2.6, stand: [-1.95, -0.80] },
     4: { mark: [-1.79, 1.80, 2.72], at: [-1.75, 2.05, 1.26], az: 26, el: 10, w: 2.3, h: 3.0, stand: [-1.10, 1.45] },
     5: { mark: [0.27, 1.80, 1.22], at: [0.27, 1.75, 0.58], az: 22, el: 26, w: 2.0, h: 1.95, stand: [0.86, 1.18] },
-    6: { mark: [2.12, 2.05, 2.90], at: [1.62, 1.45, 1.38], az: 37, el: 10, w: 2.2, h: 3.1, stand: [1.66, 1.12] },
+    6: { mark: [2.12, 2.05, 2.90], at: [1.62, 1.45, 1.38], az: 37, el: 10, w: 2.2, h: 3.1, stand: [1.47, 1.06] },
     7: { mark: [-2.36, -0.30, 0.92], at: [-2.25, -0.15, 0.48], az: 52, el: 20, w: 1.35, h: 1.3, stand: [-1.80, -0.02] },
     8: { mark: [-2.53, 0.86, 1.62], at: [-2.45, 0.72, 0.66], az: 56, el: 20, w: 1.6, h: 1.9, stand: [-2.22, 0.09], via: [-1.80, 0.12] }
   };
+  var REST = [1.60, 1.22, 0.12], RIM = [2.12, 1.86, 2.30], PULL = 8; // the ball on the floor, the hoop, gravity
   var HOME = { az: 40, el: 21 };
   var ROOM = [[-2.97, -2.32, -0.22], [2.82, 2.47, 3.06]];
 
@@ -202,8 +203,9 @@
     var view = { at: [0, 0, 1.3], az: HOME.az * DEG, el: HOME.el * DEG, far: 0 }, glide = null;
     var spot = 0, hot = 0, heat = {}, night = isNight() ? 1 : 0;
     var playing = !calm.matches, seen = false, dirty = true, last = 0, frame = 0, clock = 0, drag = null, spin = 0, zoom = 1;
-    var bot = { x: 0.0, y: -0.55, face: 40 * DEG, path: [], stride: 0, speed: 0, wave: 2.6, look: 0 };
-    var ball = { x: 2.25, y: 1.35, z: 0.12, t: -1, roll: 0 };
+    var bot = { x: 0.0, y: -0.55, face: 40 * DEG, path: [], stride: 0, speed: 0, wave: 2.6, look: 0, nod: 0, lean: 0, up: 0, squash: 0, grip: 0, reach: 0, aim: null };
+    var ball = { x: REST[0], y: REST[1], z: REST[2], roll: 0, mode: 'rest', t: 0, from: null, by: null };
+    var shot = { t: -1, want: false };
     var needle = 92, eye = [0, 0, 0], proj = STILL, base = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], size = [1, 1];
 
     function axes(az, el) {
@@ -257,24 +259,68 @@
         bot.speed += (cap * Math.max(0, 1 - off * 1.4) - bot.speed) * Math.min(1, dt * 7);
         var s = Math.min(d, bot.speed * dt); bot.x += dx / (d || 1) * s; bot.y += dy / (d || 1) * s; bot.stride += s / 0.085;
         if (d < (bot.path.length > 1 ? 0.12 : 0.012)) { bot.path.shift(); if (!bot.path.length) bot.wave = 2.4; }
-      } else { bot.speed *= Math.exp(-dt * 10); want = view.az; bot.stride += (Math.round(bot.stride / Math.PI) * Math.PI - bot.stride) * Math.min(1, dt * 8); }
+      } else { bot.speed *= Math.exp(-dt * 10); want = bot.aim === null ? view.az : bot.aim; bot.stride += (Math.round(bot.stride / Math.PI) * Math.PI - bot.stride) * Math.min(1, dt * 8); }
       bot.face += angle(want - bot.face) * Math.min(1, dt * (to ? 8 : 4)); bot.wave = Math.max(0, bot.wave - dt);
-      var h = hot && SPOTS[hot] ? angle(Math.atan2(SPOTS[hot].mark[0] - bot.x, -(SPOTS[hot].mark[1] - bot.y)) - bot.face) : 0.22 * Math.sin(clock * 0.6);
+      var h = bot.aim !== null ? 0 : hot && SPOTS[hot] ? angle(Math.atan2(SPOTS[hot].mark[0] - bot.x, -(SPOTS[hot].mark[1] - bot.y)) - bot.face) : 0.22 * Math.sin(clock * 0.6);
       bot.look += (clamp(h, -1.1, 1.1) - bot.look) * Math.min(1, dt * 5);
     }
-    // One shot from the floor, through the net and back
-    function stepBall(dt) {
-      if (ball.t < 0) return;
-      ball.t += dt; var t = ball.t, a = 0.95, b = a + 0.62, rest = [2.25, 1.35, 0.12], rim = [2.12, 1.86, 2.30], u;
-      if (t < a) { u = t / a; ball.x = rest[0] + (rim[0] - rest[0]) * u; ball.y = rest[1] + (rim[1] - rest[1]) * u; ball.z = rest[2] + (rim[2] - rest[2]) * u + 3.6 * u * (1 - u) * 0.62; }
-      else if (t < b) { u = (t - a) / (b - a); ball.x = rim[0]; ball.y = rim[1]; ball.z = rim[2] - (rim[2] - 0.12) * u * u; }
-      else {
-        var k = t - b, h = 0.75, z = 0; u = Math.min(1, k / 2.3);
-        for (var i = 0; i < 5; i++) { var w = Math.sqrt(8 * h / 9.8); if (k < w) { z = 4 * h * (k / w) * (1 - k / w); break; } k -= w; h *= 0.42; }
-        ball.x = rim[0] + (rest[0] - rim[0]) * u; ball.y = rim[1] + (rest[1] - rim[1]) * u * (2 - u); ball.z = 0.12 + z;
-        if (u >= 1) { ball.x = rest[0]; ball.y = rest[1]; ball.z = 0.12; ball.t = -1; }
+    // --- The shot: the robot bends down, picks up the ball, jumps and throws ---
+    function part(t, a, b) { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+    function mix(a, b, u) { return a + (b - a) * u; }
+    // A point in front of the robot, `ahead` of its middle and `high` above its feet
+    function before(ahead, high) {
+      var c = Math.cos(bot.lean), s = Math.sin(bot.lean), y = ahead * c + (high - 0.12) * s, z = 0.12 - ahead * s + (high - 0.12) * c;
+      return [bot.x + Math.sin(bot.face) * y, bot.y - Math.cos(bot.face) * y, z * (1 - bot.squash) + bot.up];
+    }
+    function send(mode) { ball.mode = mode; ball.t = 0; ball.from = [ball.x, ball.y, ball.z]; }
+    function stepShot(dt) {
+      if (shot.t < 0) {
+        if (!shot.want || spot !== 6 || bot.path.length || ball.mode !== 'rest') return;
+        bot.aim = Math.atan2(RIM[0] - bot.x, bot.y - RIM[1]); bot.wave = 0;
+        if (bot.speed > 0.05 || Math.abs(angle(bot.aim - bot.face)) > 0.08) return;
+        shot.t = 0; shot.want = false;
       }
-      ball.roll += dt * 6;
+      var was = shot.t, t = shot.t += dt, go = 1.75, p, u;
+      // Bend down, lift, crouch, jump and throw, then hop when the ball drops in
+      bot.lean = (25 * part(t, 0, 0.35) - 25 * part(t, 0.5, 0.95) - 9 * part(t, 1.1, 1.45) + 9 * part(t, 1.55, go)) * DEG;
+      bot.squash = 0.10 * part(t, 1.1, 1.45) * (1 - part(t, 1.52, 1.66)) + 0.07 * part(t, 2.02, 2.1) * (1 - part(t, 2.12, 2.35));
+      bot.grip = part(t, 0, 0.35) * (1 - part(t, 3.0, 3.35));
+      bot.reach = (35 + 25 * part(t, 0.5, 0.95) + 78 * part(t, 1.55, go) + 20 * part(t, go, 2.0)) * DEG;
+      bot.nod = (14 * part(t, 0, 0.35) - 14 * part(t, 0.5, 0.95) - 24 * part(t, 0.95, 1.3) + 24 * part(t, 2.7, 3.2)) * DEG;
+      u = (t - 1.58) / 0.48; bot.up = u > 0 && u < 1 ? 0.30 * u * (1 - u) : 0;
+      [2.95, 3.27].forEach(function (a) { u = (t - a) / 0.3; if (u > 0 && u < 1) bot.up = 0.24 * u * (1 - u); });
+      if (t < go) {
+        if (was < 0.42 && t >= 0.42) send('held');
+        if (ball.mode === 'held') {
+          u = part(t, 1.55, go); p = before(mix(0.19, 0.205, u), mix(0.17, 0.42, u) - 0.02 * part(t, 1.1, 1.45) * (1 - u)); u = part(t, 0.42, 0.95);
+          ball.x = mix(ball.from[0], p[0], u); ball.y = mix(ball.from[1], p[1], u); ball.z = Math.max(0.12, mix(ball.from[2], p[2], u));
+        }
+      } else if (was < go) {
+        p = before(0.205, 0.42); ball.x = p[0]; ball.y = p[1]; ball.z = p[2]; send('air');
+        var peak = RIM[2] + 0.42, rise = Math.sqrt(2 * PULL * (peak - ball.z)); u = rise / PULL + Math.sqrt(2 * (peak - RIM[2]) / PULL);
+        ball.by = [(RIM[0] - ball.x) / u, (RIM[1] - ball.y) / u, rise, u];
+      }
+      if (t > 3.5) bot.aim = null;
+      if (t > 3.6 && !bot.wave) bot.wave = 2.4;
+      if (t > 4.6) stopShot();
+    }
+    function stopShot() { // also when the visitor moves on: a ball still in hand drops and rolls back
+      if (ball.mode === 'held') send('drop');
+      shot.t = -1; bot.aim = null; bot.lean = bot.up = bot.squash = bot.grip = bot.nod = 0;
+    }
+    function stepBall(dt) {
+      var t = ball.t += dt, f = ball.from, u, z = 0;
+      if (ball.mode === 'air') {
+        ball.x = f[0] + ball.by[0] * t; ball.y = f[1] + ball.by[1] * t; ball.z = f[2] + ball.by[2] * t - PULL / 2 * t * t; ball.roll -= dt * 7;
+        if (t >= ball.by[3]) { ball.x = RIM[0]; ball.y = RIM[1]; ball.z = RIM[2]; send('net'); }
+      } else if (ball.mode === 'net') { // the net slows it, then it falls
+        ball.z = f[2] - 1.3 * t - PULL / 2 * t * t; if (ball.z <= 0.12) { ball.z = 0.12; send('roll'); }
+      } else { // bounce and roll back to its place by the robot's feet
+        var drop = ball.mode === 'drop', h = drop ? 0.05 : 0.75, k = t; u = Math.min(1, t / (drop ? 0.9 : 2.4));
+        for (var i = 0; i < 5; i++) { var w = Math.sqrt(8 * h / PULL); if (k < w) { z = 4 * h * (k / w) * (1 - k / w); break; } k -= w; h *= 0.42; }
+        u = u * (2 - u); ball.x = mix(f[0], REST[0], u); ball.y = mix(f[1], REST[1], u); ball.z = 0.12 + z + (drop ? (f[2] - 0.12) * Math.max(0, 1 - t / 0.2) : 0); ball.roll += dt * 6 * (1 - u);
+        if (t >= (drop ? 0.9 : 2.4)) { ball.mode = 'rest'; ball.x = REST[0]; ball.y = REST[1]; ball.z = REST[2]; }
+      }
     }
 
     function probe(x, y) { // light on the floor at a point, for things that move
@@ -314,14 +360,19 @@
       gl.uniform1i(u.uDay, 0); gl.uniform1i(u.uDark, 1); gl.uniform1i(u.uEnvD, 2); gl.uniform1i(u.uEnvN, 3); gl.uniform1i(u.uPics, 4);
       var swing = Math.sin(bot.stride) * clamp(bot.speed * 2.2, 0, 1), bob = Math.abs(Math.cos(bot.stride)) * 0.010 * clamp(bot.speed * 2, 0, 1);
       var onRug = Math.hypot(bot.x - 0.05, bot.y + 0.45) < 1.18 ? 0.012 : 0;
-      var body = mul(move(bot.x, bot.y, onRug + bob), turn(ZERO, UP, bot.face)), lit = probe(bot.x, bot.y);
+      var body = mul(move(bot.x, bot.y, onRug + bob + bot.up), turn(ZERO, UP, bot.face)), lit = probe(bot.x, bot.y), SIDE = [1, 0, 0];
+      if (bot.squash) body = mul(body, new Float32Array([1 + bot.squash / 2, 0, 0, 0, 0, 1 + bot.squash / 2, 0, 0, 0, 0, 1 - bot.squash, 0, 0, 0, 0, 1]));
+      var chest = bot.lean ? mul(body, turn([0, 0, 0.12], SIDE, bot.lean)) : body;
       var wave = clamp(bot.wave * 2, 0, 1), dial = mul(move(-2.8 + 0.046, 0.86, 1.98), new Float32Array([0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1]));
       room.groups.forEach(function (g) {
         var m = STILL, p = null, to;
         if (g.robot) {
           to = g.name === 'rb_head' ? bot.look : g.name === 'rb_key' ? clock * 1.6 : g.name === 'rb_legR' ? 26 * DEG * swing : g.name === 'rb_legL' ? -26 * DEG * swing :
-            g.name === 'rb_swing' ? 24 * DEG * swing : g.name === 'rb_wave' ? (wave * (24 + 20 * Math.sin(clock * 9)) - (1 - wave) * 8) * DEG : null;
-          m = to === null ? body : mul(body, turn(g.pivot, g.axis, to - (g.rest || 0) * DEG)); p = lit;
+            g.name === 'rb_swing' ? mix(24 * DEG * swing, -bot.reach, bot.grip) : g.name === 'rb_wave' ? mix((wave * (24 + 20 * Math.sin(clock * 9)) - (1 - wave) * 8) * DEG, 62 * DEG, bot.grip) : null;
+          m = g.name === 'rb_legR' || g.name === 'rb_legL' ? body : chest; p = lit;
+          if (g.name === 'rb_head' && bot.nod) m = mul(m, turn(g.pivot, SIDE, bot.nod));
+          if (g.name === 'rb_wave' && bot.grip) m = mul(m, turn(g.pivot, SIDE, (Math.PI - bot.reach) * bot.grip)); // this arm is modeled pointing up
+          if (to !== null) m = mul(m, turn(g.pivot, g.axis, to - (g.rest || 0) * DEG));
         } else if (g.move === 'needle') { m = mul(dial, turn(ZERO, UP, -(-120 + 240 * needle / 100) * DEG)); p = fixed('dial'); }
         else if (g.move === 'ball') { m = mul(move(ball.x, ball.y, ball.z), turn(ZERO, norm([1, 0.4, 0.3]), ball.roll + 0.5)); p = probe(ball.x, ball.y); }
         else if (g.move === 'rings') { m = turn(g.pivot, g.axis, clock * 0.12); p = fixed('globe'); }
@@ -373,13 +424,14 @@
     function choose(n) {
       if (n && !items[n].open) { for (var k in items) if (+k !== n) items[k].open = false; items[n].open = true; }
       else if (!n) for (var j in items) items[j].open = false;
-      else if (n === 6 && ball.t < 0) { ball.t = 0; redraw(); }
+      else if (n === 6 && shot.t < 0) { shot.want = true; redraw(); }
     }
     function show(n, first) {
       if (n && spot) for (var k in items) if (+k !== n && items[k].open) items[k].open = false;
+      stopShot(); shot.want = n === 6 && playing;
       spot = n; say.hidden = true; back.hidden = !n; stage.classList.toggle('near', !!n);
       fly(n);
-      if (n) { walkTo(SPOTS[n].stand[0], SPOTS[n].stand[1], SPOTS[n].via); if (n === 6 && playing) setTimeout(function () { if (spot === 6 && ball.t < 0) ball.t = 0; }, 900); }
+      if (n) walkTo(SPOTS[n].stand[0], SPOTS[n].stand[1], SPOTS[n].via);
       else walkTo(0.0, -0.55);
       if (n && !first) items[n].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' });
     }
@@ -395,7 +447,8 @@
         for (var k = 0; k < 3; k++) { var p = (b[0][k] - 0.04 - eye[k]) / d[k], q = (b[1][k] + 0.04 - eye[k]) / d[k]; lo = Math.max(lo, Math.min(p, q)); hi = Math.min(hi, Math.max(p, q)); }
         if (lo <= hi && lo < near) { near = lo; best = +n; }
       }
-      return best;
+      var c = sub([ball.x, ball.y, ball.z], eye), along = dot(c, d) / dot(d, d); // the ball counts as the hoop
+      return along < near && Math.hypot(c[0] - d[0] * along, c[1] - d[1] * along, c[2] - d[2] * along) < 0.17 ? 6 : best;
     }
     canvas.addEventListener('pointerdown', function (e) {
       if (e.button) return;
@@ -438,8 +491,9 @@
         clock += dt;
         var beat = clock % 9, aim = beat > 4.5 && beat < 7.2 ? 38 : 92; needle += (aim + 1.2 * Math.sin(clock * 6) - needle) * Math.min(1, dt * (aim < 50 ? 6 : 2.2));
       }
-      if (ball.t >= 0) { stepBall(dt); busy = true; }
-      if (playing || bot.path.length || bot.speed > 0.01) { stepBot(dt); busy = busy || bot.path.length > 0; }
+      if (shot.want || shot.t >= 0) { stepShot(dt); busy = true; }
+      if (ball.mode !== 'rest' && ball.mode !== 'held') { stepBall(dt); busy = true; }
+      if (playing || bot.path.length || bot.speed > 0.01 || shot.want || shot.t >= 0) { stepBot(dt); busy = busy || bot.path.length > 0; }
       if (playing || busy || dirty) { dirty = false; draw(); }
       if (seen && (playing || busy || dirty || drag)) wake(); else last = 0;
     }
