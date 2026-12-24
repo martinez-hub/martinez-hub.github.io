@@ -3,7 +3,9 @@
 // this file draws the room, blends between them with the theme, and walks the robot.
 // assets/study/study.bin (gzip) holds a JSON header, then for each group of
 // triangles: delta-coded positions, normals, material ids, light and picture
-// coordinates, and indices. Without WebGL 2 or JavaScript, the still image and the
+// coordinates, and indices; then the living part of the potted tree, which is the
+// trained network of the Yggdrasil project: strands of light, leaves and neurons.
+// Without WebGL 2 or JavaScript, the still image and the
 // list of links stay in place.
 (function () {
   var stage = document.getElementById('study');
@@ -15,7 +17,7 @@
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return;
-  var DEG = Math.PI / 180, FOV = 26 * DEG, FILES = 'assets/study/';
+  var DEG = Math.PI / 180, FOV = 26 * DEG, FILES = 'assets/study/', V = '?v=6'; // raise V with any file in there
 
   // Where each object is, where the camera looks from (azimuth, elevation, metres
   // to fit across and up) and where the robot stands, by way of `via` where it is
@@ -28,7 +30,8 @@
     5: { mark: [0.27, 1.80, 1.22], at: [0.27, 1.75, 0.58], az: 22, el: 26, w: 2.0, h: 1.95, stand: [0.86, 1.18] },
     6: { mark: [2.12, 2.05, 2.90], at: [1.62, 1.45, 1.38], az: 37, el: 10, w: 2.2, h: 3.1, stand: [1.47, 1.06] },
     7: { mark: [-2.36, -0.30, 0.92], at: [-2.25, -0.15, 0.48], az: 52, el: 20, w: 1.35, h: 1.3, stand: [-1.80, -0.02] },
-    8: { mark: [-2.53, 0.86, 1.62], at: [-2.45, 0.72, 0.66], az: 56, el: 20, w: 1.6, h: 1.9, stand: [-2.22, 0.09], via: [-1.80, 0.12] }
+    8: { mark: [-2.53, 0.86, 1.62], at: [-2.45, 0.72, 0.66], az: 56, el: 20, w: 1.6, h: 1.9, stand: [-2.22, 0.09], via: [-1.80, 0.12] },
+    9: { mark: [-2.32, -1.85, 1.30], at: [-2.24, -1.80, 0.70], az: 47, el: 13, w: 1.55, h: 1.62, stand: [-1.76, -1.40] }
   };
   var REST = [1.60, 1.22, 0.12], RIM = [2.12, 1.86, 2.30], PULL = 8; // the ball on the floor, the hoop, gravity
   var HOME = { az: 40, el: 21 };
@@ -79,7 +82,7 @@
     'vec3 screen(vec3 c){ c=tone(max(c,0.)); return mix(c*12.92,1.055*pow(max(c,vec3(.0031)),vec3(1./2.4))-.055,step(.0031308,c))+(hash(gl_FragCoord.xy)-.5)/200.; }';
   var FRAG = '#version 300 es\n' + COMMON +
     'in vec3 vP,vN; in vec2 vL,vU; flat in int vM; out vec4 oC;' +
-    'uniform vec3 uEye,uProbe,uKey; uniform vec4 uPal[48]; uniform float uKind[48]; uniform sampler2D uDay,uDark,uPics; uniform float uLit,uHot,uClock;' +
+    'uniform vec3 uEye,uProbe,uKey; uniform vec4 uPal[48]; uniform float uKind[48]; uniform sampler2D uDay,uDark,uPics; uniform float uLit,uHot,uClock; uniform vec3 uTrunk; uniform vec2 uSide; uniform float uGlow;' +
     'float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }' +
     'float grain(vec2 p){ float a=noise(p*vec2(2.2,34.)+7.),b=noise(p*vec2(6.,120.)+3.); return .80+.26*a+.14*b; }' +
     'float line(float d,float w){ float a=fwidth(d)*.75; return smoothstep(w+a,w-a,abs(d)); }' +
@@ -109,6 +112,8 @@
     ' else if(kind==4){ c=ro>1.5?base*(mix(.45,2.6,uNight)+irr*mix(.6,.1,uNight)):base*mix(.95,3.2,uNight); }' +
     ' else { float F0=kind==3?.05:kind==2||kind==6?.04:.025,amt=kind==5||kind==7||kind==11?0.:1.; c=base*irr+env(r,ro*7.)*(F0+(kind==3?.6:.32)*f*(1.-ro*.6))*seen*amt;' +
     '  if(kind==11) c*=1.+.5*step(.985,hash(floor(vP.xy*900.)))*(.5+.5*sin(uClock*2.+vP.x*400.)); }' +
+    ' if(kind==12){ vec2 q=vP.xy-uTrunk.xy; float a=dot(q,uSide),bark=.55+.9*noise(vec2(atan(q.x,q.y)*24.,vP.z*42.)),near=dot(q,q); vec3 side=mix(vec3(.42,.66,.06),vec3(.03,.60,.40),smoothstep(-.15,.15,a));' +
+    '  vec3 core=normalize(vec3(-q,.10)); float rim=pow(1.-max(dot(n,v),0.),2.6); c=c*(.7+.4*bark)+side*bark*uGlow*(rim*.30+max(dot(n,core)*.75+.25,0.)*.55/(1.+near/.010)); }' +
     ' c+=uHot*(base*(.05+.10*mix(1.,.5,uNight))+vec3(1.,.80,.50)*pow(1.-max(dot(n,v),0.),2.5)*.35);' +
     ' oC=vec4(screen(c),1.); }';
   // Soft dark patches under the room, the robot and the ball
@@ -120,6 +125,27 @@
   var FLAKE_V = '#version 300 es\nuniform mat4 uView; uniform float uClock,uSize; out float vA; float h(float n){ return fract(sin(n*91.345)*47453.5453); }' +
     'void main(){ float i=float(gl_VertexID),s=.05+.05*h(i+.3),z=fract(h(i+.7)-uClock*s); vec3 p=vec3(1.80+(h(i)-.5)*1.0+.012*sin(uClock*.9+i),-.90+(h(i+.5)-.5)*.62+.012*cos(uClock*.7+i*2.),.755+z*.42); vA=smoothstep(0.,.08,z)*smoothstep(1.,.9,z); gl_Position=uView*vec4(p,1.); gl_PointSize=uSize*(.006+.006*h(i+.9))/gl_Position.w; }';
   var FLAKE_F = '#version 300 es\nprecision highp float; in float vA; out vec4 oC; void main(){ float a=smoothstep(.5,.2,length(gl_PointCoord-.5))*vA*.9; oC=vec4(a); }';
+  // The tree's light. uRise is how far it has climbed, from the roots at 0 to the leaves at 1
+  var TREE = '#version 300 es\nuniform mat4 uView; uniform vec3 uLo; uniform vec2 uRes; uniform float uStep,uClock,uNight,uRise,uHot;' +
+    'float lit(float at){ return mix(.10,1.,smoothstep(uRise,uRise-.10,at))+1.6*smoothstep(.10,0.,abs(uRise-.05-at))*step(uRise,1.25); }' +
+    'vec3 sway(vec3 p,float seed){ float k=clamp(p.z-.45,0.,1.); return vec3(sin(uClock*.7+p.z*9.+seed*1.7),cos(uClock*.6+p.x*9.+seed*2.9),.4*sin(uClock*.55+p.y*9.+seed))*.011*k; }' +
+    'vec3 side(float s){ return s>0.?mix(vec3(.60,.84,.04),vec3(.74,.95,.10),uNight):mix(vec3(.02,.62,.46),vec3(.12,.90,.66),uNight); }';
+  var STRAND_V = TREE + 'layout(location=0) in vec4 a; layout(location=1) in vec4 b; layout(location=2) in vec4 c; layout(location=3) in float aSign; layout(location=4) in vec4 aPath; out float vA; out vec4 vC;' +
+    'vec3 curve(float t){ float u=1.-t; return uLo+uStep*(u*u*u*a.xyz+3.*u*u*t*vec3(a.w,b.xy)+3.*u*t*t*vec3(b.zw,c.x)+t*t*t*c.yzw); }' +
+    'void main(){ float t=float(gl_VertexID/2)/16.,y=float(gl_VertexID%2)*2.-1.,seed=aPath.z,at=mix(aPath.x,aPath.y,t),m=abs(aSign); bool thin=aPath.w>.002;' +
+    ' vec3 off=sway(curve(t),seed); vec4 P=uView*vec4(curve(t)+off,1.),Q=uView*vec4(curve(t+.02)+off,1.); vec2 d=(Q.xy/Q.w-P.xy/P.w)*uRes+1e-5,n=normalize(vec2(-d.y,d.x));' +
+    ' float wave=pow(.5+.5*cos(6.28318*(at*1.25-uClock*.3)+seed*1.1),4.),g=thin?.14+1.05*pow(m,1.2):.05+1.10*pow(m,1.5); g*=(.55+.75*wave)*lit(at)*(1.+.6*uHot); if(thin) g*=mix(1.25,.15,smoothstep(.35,1.,t));' +
+    ' float w=(thin?mix(.0030,.0010,t):.0019)*uRes.y/P.w*SCALE,least=1.2*max(uRes.y/900.,1.); g*=min(w/least,1.)*mix(.80,.62,uNight); w=clamp(w,least,40.);' +
+    ' P.xy+=n*y*w*2./uRes*P.w; vA=y; vC=vec4(side(aSign),g); gl_Position=P; }';
+  STRAND_V = STRAND_V.replace('SCALE', (0.5 / Math.tan(FOV / 2)).toFixed(4));
+  var STRAND_F = '#version 300 es\nprecision highp float; in float vA; in vec4 vC; out vec4 oC; uniform float uNight; void main(){ float a=vC.a*(exp(-vA*vA*3.6)-.027); oC=vec4(vC.rgb*a,min(a,1.)*(1.-uNight*.85)); }';
+  var LEAF_V = TREE + 'layout(location=0) in vec3 a; layout(location=1) in float aSign; layout(location=2) in float aWrong; uniform vec3 uX,uY,uProbe; out vec2 vU; out vec4 vC; float h(float n){ return fract(sin(n*91.345)*47453.5453); }' +
+    'void main(){ float i=float(gl_InstanceID),s=h(i),m=abs(aSign),r=s*6.2832+.35*sin(uClock*.8+s*20.),l=(.0135+.0060*h(i+.4))*mix(1.,1.3,aWrong); vec2 q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.; vU=q; q=vec2(q.x*l,q.y*l*.46); q=vec2(q.x*cos(r)-q.y*sin(r),q.x*sin(r)+q.y*cos(r));' +
+    ' vec3 p=a*uStep+uLo; p+=sway(p,s*6.)+uX*q.x+uY*q.y; vec3 day=side(aSign)*(.50+.42*h(i+.7))*min(uProbe*.42+.52,vec3(1.05)),dark=side(aSign)*(.12+.50*m*m)*(.55+.75*h(i+.7))*(.80+.20*sin(uClock*(1.+s)+s*50.));' +
+    ' vC=vec4(mix(mix(day,dark,uNight),vec3(1.,.98,.92),aWrong)*mix(1.,min(lit(.96+.05*s),1.6),mix(.45,.9,uNight))*(1.+.25*uHot),1.); gl_Position=uView*vec4(p,1.); }';
+  var LEAF_F = '#version 300 es\nprecision highp float; in vec2 vU; in vec4 vC; out vec4 oC; uniform float uNight; void main(){ float e=abs(vU.y)-(1.-vU.x*vU.x),f=fwidth(e),a=smoothstep(f*.5,-f*.8,e); if(a<.02) discard; float rib=smoothstep(.16,.02,abs(vU.y)); oC=vec4(vC.rgb*(1.-.22*(1.-uNight)*rib+.35*uNight*rib)*a,a*mix(1.,.55,uNight)); }';
+  var NODE_V = TREE + 'layout(location=0) in vec3 a; layout(location=1) in float aOn; layout(location=2) in float aAt; out float vK; void main(){ gl_Position=uView*vec4(a*uStep+uLo,1.); vK=(.35+.65*aOn)*min(lit(aAt),1.7); gl_PointSize=max((.010+.012*aOn)*uRes.y/gl_Position.w*' + (0.5 / Math.tan(FOV / 2)).toFixed(4) + ',2.5); }';
+  var NODE_F = '#version 300 es\nprecision highp float; in float vK; out vec4 oC; uniform float uNight; void main(){ float d=length(gl_PointCoord-.5)*2.,a=min((smoothstep(.45,.28,d)+.35*exp(-d*d*7.)*smoothstep(1.,.8,d))*vK,1.); oC=vec4(vec3(.95,1.,.78)*a,a*(1.-uNight*.7)); }';
 
   function program(vs, fs) {
     var p = gl.createProgram();
@@ -162,10 +188,23 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       gl.bindVertexArray(null);
     });
+    // The tree: Bézier strands (each point relative to the one before), leaves, neurons
+    function each(slot, data, size, type, normal) { attribute(slot, data, size, type, normal); gl.vertexAttribDivisor(slot, 1); }
+    function points(n) { var p = new Uint16Array(n * 4); for (var k = 0; k < 3; k++) deltas(n, p, 4, k); return p; }
+    var T = head.tree, n = T.strands, p = new Uint16Array(n * 12), path = new Uint8Array(n * 4), i, k, col;
+    for (k = 0; k < 12; k++) { deltas(n, p, 12, k); if (k > 2) for (i = 0; i < n; i++) p[i * 12 + k] += p[i * 12 + k - 3]; }
+    T.strandVao = gl.createVertexArray(); gl.bindVertexArray(T.strandVao); each(0, p, 4, gl.UNSIGNED_SHORT, false);
+    [0, 1, 2].forEach(function (k) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.UNSIGNED_SHORT, false, 24, k * 8); gl.vertexAttribDivisor(k, 1); });
+    each(3, take(n).slice(), 1, gl.BYTE, true);
+    for (k = 0; k < 4; k++) { col = take(n); for (i = 0; i < n; i++) path[i * 4 + k] = col[i]; }
+    each(4, path, 4, gl.UNSIGNED_BYTE, true);
+    T.leafVao = gl.createVertexArray(); gl.bindVertexArray(T.leafVao); each(0, points(T.leaves), 4, gl.UNSIGNED_SHORT, false); each(1, take(T.leaves).slice(), 1, gl.BYTE, true); each(2, take(T.leaves).slice(), 1, gl.UNSIGNED_BYTE, false);
+    T.nodeVao = gl.createVertexArray(); gl.bindVertexArray(T.nodeVao); attribute(0, points(T.nodes), 4, gl.UNSIGNED_SHORT, false); attribute(1, take(T.nodes).slice(), 1, gl.UNSIGNED_BYTE, true); attribute(2, take(T.nodes).slice(), 1, gl.UNSIGNED_BYTE, true);
+    gl.bindVertexArray(null);
     return head;
   }
   function texture(name, mips, wrap) {
-    var img = new Image(); img.src = FILES + name;
+    var img = new Image(); img.src = FILES + name + V;
     return img.decode().then(function () {
       var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -182,6 +221,7 @@
 
   function start(room, tex) {
     var main = program(VERT, FRAG), patch = program(PATCH_V, PATCH_F), glass = program(GLASS_V, GLASS_F), flake = program(FLAKE_V, FLAKE_F);
+    var strand = program(STRAND_V, STRAND_F), leaf = program(LEAF_V, LEAF_F), node = program(NODE_V, NODE_F), tree = room.tree, rise = 2; // rise: light climbing the tree
     var pal = new Float32Array(48 * 4), kinds = new Float32Array(48);
     room.palette.forEach(function (c, i) {
       for (var k = 0; k < 3; k++) pal[i * 4 + k] = Math.pow(parseInt(c[0].substr(1 + k * 2, 2), 16) / 255, 2.2);
@@ -356,6 +396,7 @@
       gl.useProgram(main.p); var u = main.u;
       gl.uniformMatrix4fv(u.uView, false, proj); gl.uniform3fv(u.uLo, room.lo); gl.uniform1f(u.uStep, room.step); gl.uniform3fv(u.uEye, eye);
       gl.uniform4fv(u.uPal, pal); gl.uniform1fv(u.uKind, kinds); gl.uniform1f(u.uNight, night); gl.uniform1f(u.uClock, clock); gl.uniform4fv(u.uRange, room.range);
+      gl.uniform3fv(u.uTrunk, tree.at); gl.uniform2fv(u.uSide, tree.side); gl.uniform1f(u.uGlow, (0.16 + 0.84 * night) * clamp(rise + 0.15, 0.2, 1));
       gl.uniform3f(u.uKey, 5.5 + (1.42 - 5.5) * night, -5.5 + (1.98 + 5.5) * night, 5.2 + (1.5 - 5.2) * night);
       gl.uniform1i(u.uDay, 0); gl.uniform1i(u.uDark, 1); gl.uniform1i(u.uEnvD, 2); gl.uniform1i(u.uEnvN, 3); gl.uniform1i(u.uPics, 4);
       var swing = Math.sin(bot.stride) * clamp(bot.speed * 2.2, 0, 1), bob = Math.abs(Math.cos(bot.stride)) * 0.010 * clamp(bot.speed * 2, 0, 1);
@@ -377,6 +418,7 @@
         else if (g.move === 'ball') { m = mul(move(ball.x, ball.y, ball.z), turn(ZERO, norm([1, 0.4, 0.3]), ball.roll + 0.5)); p = probe(ball.x, ball.y); }
         else if (g.move === 'rings') { m = turn(g.pivot, g.axis, clock * 0.12); p = fixed('globe'); }
         else if (g.move === 'globe') { m = turn(g.pivot, g.axis, -clock * 0.2); p = fixed('globe'); }
+        else if (g.move === 'tree') p = probe(-1.9, -1.5);
         gl.uniformMatrix4fv(u.uModel, false, m); gl.uniform1f(u.uLit, p ? 0 : 1); if (p) gl.uniform3fv(u.uProbe, p);
         gl.uniform1f(u.uHot, g.spot ? heat[g.spot] || 0 : 0);
         gl.bindVertexArray(g.vao); gl.drawElements(gl.TRIANGLES, g.index, gl.UNSIGNED_SHORT, 0);
@@ -386,7 +428,13 @@
       gl.useProgram(patch.p); gl.bindVertexArray(none); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
       shade(bot.x, bot.y, 0.21, 0.18, onRug + 0.003, 0.55, 0); shade(ball.x, ball.y, 0.17 + ball.z * 0.06, 0.17 + ball.z * 0.06, 0.003, 0.6 * clamp(1.15 - ball.z * 0.55, 0.05, 1), 0);
       gl.disable(gl.POLYGON_OFFSET_FILL);
-      gl.useProgram(flake.p); gl.uniformMatrix4fv(flake.u.uView, false, proj); gl.uniform1f(flake.u.uClock, clock + 20); gl.uniform1f(flake.u.uSize, h / Math.tan(FOV / 2)); gl.drawArrays(gl.POINTS, 0, 170);
+      [[strand, tree.strandVao], [leaf, tree.leafVao], [node, tree.nodeVao]].forEach(function (a, i) {
+        var v = a[0].u; gl.useProgram(a[0].p); gl.bindVertexArray(a[1]); gl.uniformMatrix4fv(v.uView, false, proj); gl.uniform3fv(v.uLo, room.lo); gl.uniform1f(v.uStep, room.step); gl.uniform2f(v.uRes, w, h);
+        gl.uniform1f(v.uClock, clock); gl.uniform1f(v.uNight, night); gl.uniform1f(v.uRise, rise); gl.uniform1f(v.uHot, heat[9] || 0);
+        if (i === 1) { gl.uniform3fv(v.uX, x); gl.uniform3fv(v.uY, y); gl.uniform3fv(v.uProbe, probe(-1.9, -1.5)); }
+        if (i === 2) gl.drawArrays(gl.POINTS, 0, tree.nodes); else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, i ? 4 : 34, i ? tree.leaves : tree.strands);
+      });
+      gl.bindVertexArray(none); gl.useProgram(flake.p); gl.uniformMatrix4fv(flake.u.uView, false, proj); gl.uniform1f(flake.u.uClock, clock + 20); gl.uniform1f(flake.u.uSize, h / Math.tan(FOV / 2)); gl.drawArrays(gl.POINTS, 0, 170);
       gl.useProgram(glass.p); gl.uniformMatrix4fv(glass.u.uView, false, proj); gl.uniform3fv(glass.u.uEye, eye); gl.uniform1f(glass.u.uNight, night); gl.uniform4fv(glass.u.uRange, room.range);
       gl.uniform1i(glass.u.uEnvD, 2); gl.uniform1i(glass.u.uEnvN, 3); gl.bindVertexArray(box); gl.drawArrays(gl.TRIANGLES, 0, 30);
       gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
@@ -425,10 +473,11 @@
       if (n && !items[n].open) { for (var k in items) if (+k !== n) items[k].open = false; items[n].open = true; }
       else if (!n) for (var j in items) items[j].open = false;
       else if (n === 6 && shot.t < 0) { shot.want = true; redraw(); }
+      else if (n === 9) { rise = 0; redraw(); }
     }
     function show(n, first) {
       if (n && spot) for (var k in items) if (+k !== n && items[k].open) items[k].open = false;
-      stopShot(); shot.want = n === 6 && playing;
+      stopShot(); shot.want = n === 6 && playing; if (n === 9 && playing) rise = -0.35;
       spot = n; say.hidden = true; back.hidden = !n; stage.classList.toggle('near', !!n);
       fly(n);
       if (n) walkTo(SPOTS[n].stand[0], SPOTS[n].stand[1], SPOTS[n].via);
@@ -486,11 +535,12 @@
       } else if (!drag && Math.abs(spin) > 0.004) { orbit(spin * dt, 0); spin *= Math.exp(-dt * 4); busy = true; } else if (!drag) spin = 0;
       var want = isNight() ? 1 : 0;
       if (night !== want && (want ? tex.night : tex.day)) { night = calm.matches ? want : clamp(night + (want - night > 0 ? 1 : -1) * dt / 0.9, 0, 1); busy = true; }
-      for (var n in SPOTS) { var h = +n === hot && +n !== spot ? 1 : 0, c = heat[n] || 0; if (Math.abs(h - c) > 0.01) { heat[n] = c + (h - c) * Math.min(1, dt * 12); busy = true; } else heat[n] = h; }
+      for (var n in SPOTS) { var h = +n === hot && +n !== spot ? 1 : 0, c = heat[n] || 0; if (Math.abs(h - c) > 0.01) { heat[n] = c + (h - c) * Math.min(1, dt * 12); busy = true; } else if (c !== h) { heat[n] = h; busy = true; } }
       if (playing) {
         clock += dt;
         var beat = clock % 9, aim = beat > 4.5 && beat < 7.2 ? 38 : 92; needle += (aim + 1.2 * Math.sin(clock * 6) - needle) * Math.min(1, dt * (aim < 50 ? 6 : 2.2));
       }
+      if (rise < 2) { rise += dt * 0.55; if (rise > 1.25) rise = 2; busy = true; }
       if (shot.want || shot.t >= 0) { stepShot(dt); busy = true; }
       if (ball.mode !== 'rest' && ball.mode !== 'held') { stepBall(dt); busy = true; }
       if (playing || bot.path.length || bot.speed > 0.01 || shot.want || shot.t >= 0) { stepBot(dt); busy = busy || bot.path.length > 0; }
@@ -521,7 +571,7 @@
 
   var tex = {}, first = isNight() ? 'night' : 'day';
   Promise.all([
-    fetch(FILES + 'study.bin').then(function (r) {
+    fetch(FILES + 'study.bin' + V).then(function (r) {
       if (!r.ok) throw new Error('room ' + r.status);
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),

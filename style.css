@@ -196,7 +196,7 @@ main{ display:block; }
 .study-side h1{ font-size:clamp(2.25rem,3.4vw,3rem); letter-spacing:-.03em; line-height:1.04; }
 .study-lead{ margin:1rem 0 1.75rem; color:var(--muted); }
 .study-list details{ border-top:1px solid var(--line); scroll-margin:96px 0 24px; }
-.study-list summary{ list-style:none; cursor:pointer; padding:.62rem 0; font-weight:500; transition:color .15s; }
+.study-list summary{ list-style:none; cursor:pointer; padding:.56rem 0; font-weight:500; transition:color .15s; }
 .study-list summary::-webkit-details-marker{ display:none; }
 .study-list summary:hover,.study-list details[open] summary{ color:var(--accent); }
 .study-list details[open]{ padding-bottom:1.1rem; }

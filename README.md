@@ -63,6 +63,9 @@ it with plain WebGL 2 and no library, and nothing else on the site depends on it
   the robot stands.
 - `assets/study/study.bin` is the room, modeled in Blender and gzipped. The format is
   described at the top of `study.js`.
+- The potted tree is the real tree of the [Yggdrasil](https://github.com/martinez-hub/yggdrasil)
+  project: its opening network after 390 updates, exported once and packed into
+  `study.bin`. It does not follow later changes there. `study.js` draws its light live.
 - `light-day.webp` and `light-night.webp` hold the room's light, computed ahead of
   time. The light theme shows the day and the dark theme shows the night.
 - `still-day.webp` and `still-night.webp` show while the room loads, and stay if the
@@ -85,7 +88,7 @@ python3 -m http.server 8000
 GitHub Pages builds from `main`, so a push to `main` publishes the site. There is
 no staging branch: check a change locally before pushing it.
 
-Pages link to `style.css?v=4` and `main.js?v=4`. After a change that needs both new
+Pages link to `style.css?v=5` and `main.js?v=4`. After a change that needs both new
 HTML and new styles or scripts, raise that number in every page, so returning
 visitors don't get the old cached file.
 
