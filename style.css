@@ -177,7 +177,6 @@ main{ display:block; }
 .shot{ display:block; border-radius:var(--r); overflow:hidden; background:#10131a; }
 .shot img,.tile img{ display:block; width:100%; height:auto; transition:transform .5s cubic-bezier(.2,.7,.2,1); }
 .shot:hover img{ transform:scale(1.015); }
-.after-shot{ margin-top:1.5rem; font-size:1.1875rem; max-width:60ch; }
 .feature{ position:relative; margin-bottom:3.5rem; }
 .feature figcaption{ position:absolute; left:1.5rem; bottom:1.5rem; }
 .tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.25rem 1.5rem; }

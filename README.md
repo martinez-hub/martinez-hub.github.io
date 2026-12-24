@@ -19,7 +19,7 @@ build step, no dependencies.
 | `students-learn.html` | What to learn, in order |
 | `students-practice.html` | Engineering habits and running experiments |
 | `students-skills.html` | Reading, writing and talks |
-| `projects.html` | Passion projects: the basketball work in Hoop Universe |
+| `projects.html` | Passion projects: Yggdrasil and the basketball work in Hoop Universe |
 | `study.html` | The study: a 3D room where each object links to one of the pages above |
 | `nba.html` | Redirect: the NBA predictions moved to [Hoop Universe](https://martinez-hub.github.io/hoopuniverse/predictions/) |
 | `404.html` | Not-found page |
